@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بطاقات بيتي</title>
+<meta name="theme-color" content="#1b4fb8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="بطاقات بيتي">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@48,500,0,0&display=block">
+<style>
+/* VOICE: warm, homely, practical; a tool that opens mid-use
+   IDEA: the household phrase board, like coloured cards on a ring
+   PICTURE: the card grid itself, then one big card that speaks
+   COLOUR and TYPE: white ground, five group colours as flat fields; Cairo
+   LAYOUT: bar, mode switch, group chips, grid; overlay card on tap */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121316);--card:light-dark(#ffffff,#1c1e22);--ink:light-dark(#17181a,#f1f1f2);--soft:light-dark(#5a5d63,#b4b7bd);--line:light-dark(#e3e4e7,#2e3137);--acc:#8A4B00}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Cairo,system-ui,sans-serif;overflow-x:clip}
+.ms{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;line-height:1;letter-spacing:normal;white-space:nowrap;direction:ltr;font-feature-settings:'liga';display:inline-block}
+header{padding:16px max(4vw,14px) 10px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:clamp(24px,4vw,32px);line-height:1.1;font-weight:800}
+h1 small{display:block;font-size:14px;font-weight:600;color:var(--soft)}
+.seg{display:flex;background:light-dark(#f0f1f3,#25282d);border-radius:14px;padding:4px;gap:4px}
+.seg button{border:0;background:transparent;color:var(--ink);font:600 15px Cairo,sans-serif;padding:8px 16px;min-height:44px;border-radius:10px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px max(4vw,14px) 12px;scrollbar-width:none}
+.chip{flex:none;border:2px solid var(--c);background:transparent;color:var(--ink);font:700 15px Cairo,sans-serif;min-height:44px;padding:4px 16px;border-radius:999px;cursor:pointer;display:flex;align-items:center;gap:6px}
+.chip[aria-pressed=true]{background:var(--c);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding:0 max(4vw,14px) 24px}
+.card{border:0;border-radius:18px;background:var(--card);box-shadow:0 0 0 1.5px var(--line);color:var(--ink);padding:14px 10px 12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;font-family:Cairo,sans-serif;min-height:170px;transition:transform .12s}
+.card:active{transform:scale(.97)}
+.card:focus-visible,.chip:focus-visible,.seg button:focus-visible,.btn:focus-visible{outline:3px solid #1d6fe0;outline-offset:2px}
+.ic{width:72px;height:72px;border-radius:50%;background:var(--t);display:grid;place-items:center}
+.ic .ms{font-size:44px;color:var(--c)}
+.ar{font-weight:700;font-size:17px;line-height:1.35}
+.en{font-size:13px;color:var(--soft);line-height:1.35;direction:ltr}
+.add{box-shadow:0 0 0 1.5px var(--line) inset;border:2px dashed var(--line);background:transparent;justify-content:center}
+.ov{position:fixed;inset:0;background:rgba(10,10,12,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
+.ov.on{display:flex}
+.big{background:var(--card);border-radius:24px;width:min(560px,100%);overflow:hidden;text-align:center}
+.big .top{background:var(--c);color:#fff;padding:10px 18px;display:flex;justify-content:space-between;font-weight:700}
+.big .body{padding:22px 20px 18px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.big .ic{width:128px;height:128px}.big .ic .ms{font-size:84px}
+.big .ar{font-size:clamp(26px,6vw,36px);line-height:1.25}
+.big .en{font-size:clamp(20px,4.6vw,26px);color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:0 18px 20px}
+.btn{border:0;border-radius:14px;min-height:48px;padding:8px 18px;font:700 16px Cairo,sans-serif;cursor:pointer;display:flex;align-items:center;gap:8px;background:light-dark(#eef0f2,#2a2d33);color:var(--ink)}
+.btn.main{background:var(--c);color:#fff}
+.form{padding:20px;display:grid;gap:12px;text-align:start}
+.form label{font-weight:700;font-size:15px}
+.form input{width:100%;font:16px Cairo,sans-serif;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.err{color:#c0262d;font-size:14px;min-height:20px;margin:0}
+.toast{position:fixed;bottom:16px;inset-inline:16px;margin:auto;max-width:420px;background:#17181a;color:#fff;padding:12px 16px;border-radius:14px;text-align:center;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+.toast.on{opacity:1}
+.note{padding:0 max(4vw,14px) 28px;color:var(--soft);font-size:13px}
+.hint{padding:0 max(4vw,14px) 8px;margin:0;font-size:15px;color:var(--soft)}
+@media(prefers-reduced-motion:reduce){.card{transition:none}.toast{transition:none}}
+@media(max-width:420px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{min-height:160px}.ic{width:62px;height:62px}.ic .ms{font-size:38px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>بطاقات بيتي<small dir="ltr">Home cards</small></h1>
+  <div class="seg" role="group" aria-label="من يستخدم التطبيق">
+    <button id="mOwner" aria-pressed="true">أنا صاحبة البيت</button>
+    <button id="mWorker" aria-pressed="false">I am the helper</button>
+  </div>
+</header>
+<p class="hint" id="hint">اضغطي على البطاقة، فتظهر كبيرة وينطقها الجوال بالإنجليزية للعاملة.</p>
+<nav class="chips" id="chips" aria-label="المجموعات"></nav>
+<main class="grid" id="grid"></main>
+<p class="note">نسخة تجريبية. الصوت يعتمد على الأصوات المثبتة في جوالك. اللغات الأخرى (البنغالية، التاغالوغ، الإندونيسية، الأمهرية) قريباً.</p>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="bAr">
+  <div class="big" id="big">
+    <div class="top"><span id="bCat"></span><span id="bCode" dir="ltr"></span></div>
+    <div class="body">
+      <div class="ic"><span class="ms" id="bIc" aria-hidden="true"></span></div>
+      <div class="ar" id="bAr"></div>
+      <div class="en" id="bEn"></div>
+    </div>
+    <div class="row">
+      <button class="btn main" id="sEn"><span class="ms" aria-hidden="true">volume_up</span>English</button>
+      <button class="btn main" id="sAr"><span class="ms" aria-hidden="true">volume_up</span>عربي</button>
+      <button class="btn" id="close"><span class="ms" aria-hidden="true">close</span>إغلاق · Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="ov" id="fov" role="dialog" aria-modal="true" aria-labelledby="fT">
+  <div class="big">
+    <div class="top" style="--c:#2b2d31;background:#2b2d31"><span id="fT">عبارة خاصة ببيتك</span></div>
+    <form class="form" id="form" novalidate>
+      <label for="fAr">العبارة بالعربي</label>
+      <input id="fAr" placeholder="لا تدخلي غرفة المكتب" autocomplete="off">
+      <label for="fEn">العبارة بالإنجليزي</label>
+      <input id="fEn" dir="ltr" placeholder="Please don't enter the office" autocomplete="off">
+      <p class="err" id="fErr" role="alert"></p>
+      <div class="row" style="padding:0">
+        <button class="btn main" type="submit" style="--c:#2b2d31">حفظ البطاقة</button>
+        <button class="btn" type="button" id="fCancel">إلغاء</button>
+      </div>
+    </form>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const D = {"owner": [{"id": "kitchen", "ar": "المطبخ", "en": "Kitchen", "ink": "#B4400C", "tint": "#FDEBDD", "items": [{"i": "egg", "ar": "حضّري الفطور من فضلك", "en": "Please prepare breakfast"}, {"i": "lunch_dining", "ar": "حضّري الغداء من فضلك", "en": "Please prepare lunch"}, {"i": "dinner_dining", "ar": "حضّري العشاء من فضلك", "en": "Please prepare dinner"}, {"i": "wash", "ar": "اغسلي الصحون من فضلك", "en": "Please wash the dishes"}, {"i": "nutrition", "ar": "اغسلي الخضار جيداً", "en": "Wash the vegetables well"}, {"i": "grain", "ar": "قلّلي الملح", "en": "Use less salt"}, {"i": "oil_barrel", "ar": "قلّلي الزيت", "en": "Use less oil"}, {"i": "rice_bowl", "ar": "اطبخي الأرز", "en": "Please cook rice"}, {"i": "kitchen", "ar": "ضعي الأكل في الثلاجة", "en": "Put the food in the fridge"}, {"i": "countertops", "ar": "نظّفي المطبخ", "en": "Clean the kitchen"}, {"i": "local_fire_department", "ar": "اغلي الماء", "en": "Boil the water"}, {"i": "local_cafe", "ar": "حضّري شاي أو قهوة للضيوف", "en": "Make tea or coffee for the guests"}]}, {"id": "clean", "ar": "التنظيف", "en": "Cleaning", "ink": "#0F6B5E", "tint": "#DDF3EE", "items": [{"i": "shower", "ar": "نظّفي الحمّام", "en": "Clean the bathroom"}, {"i": "cleaning_services", "ar": "امسحي الأرض", "en": "Mop the floor"}, {"i": "mode_fan", "ar": "شغّلي المكنسة الكهربائية", "en": "Vacuum the floor"}, {"i": "local_laundry_service", "ar": "اغسلي الملابس", "en": "Wash the clothes"}, {"i": "checkroom", "ar": "انشري الغسيل", "en": "Hang the laundry"}, {"i": "iron", "ar": "اكوي الملابس", "en": "Iron the clothes"}, {"i": "bed", "ar": "رتّبي السرير", "en": "Make the bed"}, {"i": "king_bed", "ar": "غيّري الشراشف", "en": "Change the bed sheets"}, {"i": "delete", "ar": "أخرجي القمامة", "en": "Take out the trash"}, {"i": "window", "ar": "نظّفي النوافذ", "en": "Clean the windows"}, {"i": "air", "ar": "امسحي الغبار", "en": "Dust the furniture"}, {"i": "bedroom_child", "ar": "رتّبي غرفة الأطفال", "en": "Tidy the children's room"}]}, {"id": "kids", "ar": "الأطفال", "en": "Children", "ink": "#1D4FB8", "tint": "#E1EAFB", "items": [{"i": "crib", "ar": "الطفل نائم، اهدئي", "en": "The baby is sleeping, please be quiet"}, {"i": "local_drink", "ar": "أعطيه الحليب", "en": "Give him milk"}, {"i": "baby_changing_station", "ar": "غيّري الحفّاض", "en": "Change the diaper"}, {"i": "bathtub", "ar": "حمّمي الطفل", "en": "Bathe the baby"}, {"i": "child_care", "ar": "لا تتركيه وحده", "en": "Don't leave him alone"}, {"i": "school", "ar": "جهّزي الأطفال للمدرسة", "en": "Get the children ready for school"}, {"i": "cake", "ar": "لا حلويات له اليوم", "en": "No sweets for him today"}, {"i": "medication", "ar": "أعطيه الدواء الساعة ____", "en": "Give him his medicine at ____"}, {"i": "mobile_off", "ar": "ممنوع الجوال للأطفال", "en": "No phone for the children"}, {"i": "toys", "ar": "العبي معه", "en": "Play with him"}, {"i": "water_drop", "ar": "تأكدي أنه يشرب ماء", "en": "Make sure he drinks water"}, {"i": "bedtime", "ar": "الأطفال ينامون الساعة ____", "en": "The children sleep at ____"}]}, {"id": "safe", "ar": "الأمان", "en": "Safety", "ink": "#B42020", "tint": "#FBE4E4", "items": [{"i": "door_front", "ar": "لا تفتحي الباب لأحد", "en": "Don't open the door for anyone"}, {"i": "gas_meter", "ar": "أغلقي الغاز بعد الطبخ", "en": "Turn off the gas after cooking"}, {"i": "lightbulb", "ar": "أطفئي الأنوار", "en": "Turn off the lights"}, {"i": "lock", "ar": "أغلقي الباب بالمفتاح", "en": "Lock the door"}, {"i": "science", "ar": "أبعدي المنظفات عن الأطفال", "en": "Keep cleaning products away from children"}, {"i": "medication_liquid", "ar": "أبعدي الأدوية عن الأطفال", "en": "Keep medicines away from children"}, {"i": "window", "ar": "أغلقي النوافذ", "en": "Close the windows"}, {"i": "water", "ar": "لا تتركي الماء مفتوحاً", "en": "Don't leave the water running"}, {"i": "warning", "ar": "انتبهي، الأرض مبلولة", "en": "Careful, the floor is wet"}, {"i": "call", "ar": "إذا حدث شيء اتصلي بي فوراً", "en": "If anything happens, call me right away"}, {"i": "contact_phone", "ar": "رقمي: ____________", "en": "My number: ____________"}, {"i": "emergency", "ar": "في الطوارئ اتصلي بـ 911", "en": "In an emergency, call 911"}]}, {"id": "talk", "ar": "التواصل", "en": "Talking together", "ink": "#5B2BB5", "tint": "#ECE4FB", "items": [{"i": "sentiment_satisfied", "ar": "هل أنتِ بخير؟", "en": "Are you okay?"}, {"i": "sick", "ar": "هل أنتِ مريضة؟", "en": "Are you feeling sick?"}, {"i": "help", "ar": "هل تحتاجين شيئاً؟", "en": "Do you need anything?"}, {"i": "weekend", "ar": "وقت راحتك الآن", "en": "It's your break time now"}, {"i": "restaurant", "ar": "هل أكلتِ؟", "en": "Have you eaten?"}, {"i": "favorite", "ar": "شكراً لكِ", "en": "Thank you"}, {"i": "thumb_up", "ar": "عمل ممتاز", "en": "Great job"}, {"i": "groups", "ar": "الضيوف قادمون الساعة ____", "en": "Guests are coming at ____"}, {"i": "directions_car", "ar": "سنخرج ونعود الساعة ____", "en": "We're going out, back at ____"}, {"i": "event_available", "ar": "اليوم يوم إجازتك", "en": "Today is your day off"}, {"i": "touch_app", "ar": "لم أفهم، أشيري بإصبعك", "en": "I don't understand, please point"}, {"i": "phone_in_talk", "ar": "هل تريدين الاتصال بأهلك؟", "en": "Would you like to call your family?"}]}], "worker": {"id": "worker", "ar": "كلام العاملة", "en": "What I need", "ink": "#8A4B00", "tint": "#FBEBD3", "items": [{"i": "sick", "ar": "أنا مريضة", "en": "I am sick"}, {"i": "healing", "ar": "تعوّرت، أحتاج مساعدة", "en": "I got hurt, I need help"}, {"i": "thermostat", "ar": "الطفل حرارته مرتفعة", "en": "The baby has a fever"}, {"i": "child_care", "ar": "الطفل يبكي ولا يسكت", "en": "The baby keeps crying"}, {"i": "sanitizer", "ar": "المنظفات خلصت", "en": "We are out of cleaning supplies"}, {"i": "shopping_cart", "ar": "الحليب أو الأكل خلص", "en": "We are out of milk or food"}, {"i": "task_alt", "ar": "خلصت الشغل", "en": "I finished the work"}, {"i": "weekend", "ar": "هل أستطيع أن أرتاح قليلاً؟", "en": "Can I rest a little?"}, {"i": "restaurant", "ar": "أنا جائعة", "en": "I am hungry"}, {"i": "phone_in_talk", "ar": "أريد الاتصال بأهلي", "en": "I want to call my family"}, {"i": "shopping_bag", "ar": "أحتاج أن أشتري أغراضاً شخصية", "en": "I need to buy personal items"}, {"i": "door_front", "ar": "أحد يطرق الباب", "en": "Someone is at the door"}, {"i": "build", "ar": "شيء انكسر", "en": "Something is broken"}, {"i": "hearing", "ar": "لم أفهم، أعيدي ببطء من فضلك", "en": "I don't understand, please say it slowly"}, {"i": "warning", "ar": "أشم رائحة غاز", "en": "I smell gas"}, {"i": "emergency", "ar": "طوارئ! تعالي بسرعة", "en": "Emergency! Come quickly"}]}};
+const my = {id:'mine',ar:'عباراتي',en:'My cards',ink:'#2b2d31',tint:'#e6e7ea',items:[]};
+try{ my.items = JSON.parse(localStorage.getItem('bb_mine')||'[]') }catch(e){}
+let mode='owner', cat='kitchen', cur=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cats=()=> mode==='owner' ? [...D.owner, my] : [D.worker];
+function render(){
+  const list=cats();
+  if(!list.find(c=>c.id===cat)) cat=list[0].id;
+  $('chips').innerHTML = list.length>1 ? list.map(c=>`<button class="chip" style="--c:${c.ink}" aria-pressed="${c.id===cat}" data-c="${c.id}">${esc(c.ar)}<span style="font-weight:600;opacity:.8" dir="ltr">${esc(c.en)}</span></button>`).join('') : '';
+  const c=list.find(x=>x.id===cat);
+  let h=c.items.map((it,i)=>`<button class="card" style="--c:${c.ink};--t:${c.tint}" data-i="${i}"><span class="ic"><span class="ms" aria-hidden="true">${esc(it.i||'chat_bubble')}</span></span><span class="ar">${esc(it.ar)}</span><span class="en">${esc(it.en)}</span></button>`).join('');
+  if(c.id==='mine') h+=`<button class="card add" id="addBtn"><span class="ms" style="font-size:40px" aria-hidden="true">add</span><span class="ar">أضيفي عبارة</span><span class="en">Add a card</span></button>`;
+  $('grid').innerHTML=h;
+  $('hint').textContent = mode==='owner' ? 'اضغطي على البطاقة، فتظهر كبيرة وينطقها الجوال بالإنجليزية للعاملة.' : 'Tap a card. It will show big in Arabic and speak it for the family.';
+  document.documentElement.lang = mode==='owner'?'ar':'en';
+}
+function voiceFor(l){ try{ return speechSynthesis.getVoices().find(v=>v.lang.toLowerCase().startsWith(l)) }catch(e){ return null } }
+function speak(text,l){
+  try{
+    if(!('speechSynthesis' in window)) throw 0;
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang = l==='ar'?'ar-SA':'en-US'; u.rate=.85;
+    const v=voiceFor(l); if(v) u.voice=v;
+    else if(speechSynthesis.getVoices().length) toast(l==='ar'?'لا يوجد صوت عربي مثبّت في هذا الجهاز':'No English voice on this device');
+    speechSynthesis.speak(u);
+  }catch(e){ toast('الصوت غير متاح في هذا المتصفح · Voice not available') }
+}
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2600)}
+function open(i){
+  const c=cats().find(x=>x.id===cat); const it=c.items[i]; cur=it;
+  const b=$('big'); b.style.setProperty('--c',c.ink); b.style.setProperty('--t',c.tint);
+  $('bCat').textContent=c.ar+' · '+c.en; $('bCode').textContent='#'+(i+1);
+  $('bIc').textContent=it.i||'chat_bubble'; $('bAr').textContent=it.ar; $('bEn').textContent=it.en;
+  $('ov').classList.add('on'); $('sEn').focus();
+  speak(mode==='owner'?it.en:it.ar, mode==='owner'?'en':'ar');
+}
+function closeAll(){ $('ov').classList.remove('on'); $('fov').classList.remove('on'); try{speechSynthesis.cancel()}catch(e){} }
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip'); if(b){cat=b.dataset.c; render()}});
+$('grid').addEventListener('click',e=>{
+  if(e.target.closest('#addBtn')){ $('fErr').textContent=''; $('form').reset(); $('fov').classList.add('on'); $('fAr').focus(); return }
+  const b=e.target.closest('.card'); if(b) open(+b.dataset.i);
+});
+$('sEn').onclick=()=>cur&&speak(cur.en,'en');
+$('sAr').onclick=()=>cur&&speak(cur.ar,'ar');
+$('close').onclick=closeAll; $('fCancel').onclick=closeAll;
+$('ov').addEventListener('click',e=>{if(e.target.id==='ov')closeAll()});
+$('fov').addEventListener('click',e=>{if(e.target.id==='fov')closeAll()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
+['fAr','fEn'].forEach(id=>$(id).addEventListener('input',()=>$('fErr').textContent=''));
+$('form').addEventListener('submit',e=>{
+  e.preventDefault();
+  const ar=$('fAr').value.trim(), en=$('fEn').value.trim();
+  if(!ar||!en){ $('fErr').textContent='اكتبي العبارة بالعربي والإنجليزي'; return }
+  my.items.push({i:'chat_bubble',ar,en});
+  try{localStorage.setItem('bb_mine',JSON.stringify(my.items))}catch(e){}
+  closeAll(); cat='mine'; render(); toast('تم حفظ البطاقة');
+});
+function setMode(m){ mode=m; $('mOwner').setAttribute('aria-pressed',m==='owner'); $('mWorker').setAttribute('aria-pressed',m==='worker'); cat = m==='owner'?'kitchen':'worker'; render() }
+$('mOwner').onclick=()=>setMode('owner'); $('mWorker').onclick=()=>setMode('worker');
+try{ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged=()=>{} }catch(e){}
+render();
+if('serviceWorker' in navigator && location.protocol==='https:'){ navigator.serviceWorker.register('sw.js').catch(()=>{}) }
+}
+</script>
+</body>
+</html>
